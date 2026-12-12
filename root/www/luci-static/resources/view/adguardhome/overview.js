@@ -355,7 +355,7 @@ return view.extend({
 		forceButton.addEventListener('click', function() { return startUpdate(true); });
 		poll.add(refreshUpdate, 3);
 
-		var pluginLabel = 'LuCI AdGuard Home ' + status.pluginVersion;
+		var pluginLabel = 'AdGuard Home ' + status.pluginVersion;
 
 		return E('div', { 'class': 'agh-page agh-overview' }, [
 			E('link', { 'rel': 'stylesheet', 'href': L.resource('view/adguardhome/compact.css') }),

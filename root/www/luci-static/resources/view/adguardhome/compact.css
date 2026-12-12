@@ -1095,11 +1095,8 @@
 	}
 
 	.agh-plugin-version {
+		justify-content: center;
 		padding: 0 12px;
-	}
-
-	.agh-plugin-label {
-		display: none;
 	}
 
 	.agh-backup-content {
