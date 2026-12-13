@@ -1,6 +1,6 @@
 {
-	"luci-app-adguardhome": {
-		"description": "Grant UCI access for luci-app-adguardhome",
+	"luci-app-adguardhome-plus": {
+		"description": "Grant UCI access for luci-app-adguardhome-plus",
 		"read": {
 			"file": {
 				"/var/run/AdGredir": [ "read" ]

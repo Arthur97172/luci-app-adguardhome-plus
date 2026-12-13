@@ -6,7 +6,7 @@
                         "type": "firstchild"
                 },
                 "depends": {
-                        "acl": [ "luci-app-adguardhome" ]
+                        "acl": [ "luci-app-adguardhome-plus" ]
                 }
         },
         "admin/services/AdGuardHome/overview": {
@@ -17,7 +17,7 @@
                         "path": "adguardhome/overview"
                 },
                 "depends": {
-                        "acl": [ "luci-app-adguardhome" ]
+                        "acl": [ "luci-app-adguardhome-plus" ]
                 }
         },
         "admin/services/AdGuardHome/base": {
@@ -28,7 +28,7 @@
                         "path": "adguardhome/base"
                 },
                 "depends": {
-                        "acl": [ "luci-app-adguardhome" ]
+                        "acl": [ "luci-app-adguardhome-plus" ]
                 }
         },
         "admin/services/AdGuardHome/manual": {
@@ -39,7 +39,7 @@
                         "path": "adguardhome/manual"
                 },
                 "depends": {
-                        "acl": [ "luci-app-adguardhome" ]
+                        "acl": [ "luci-app-adguardhome-plus" ]
                 }
         },
         "admin/services/AdGuardHome/backup": {
@@ -50,7 +50,7 @@
                         "path": "adguardhome/backup"
                 },
                 "depends": {
-                        "acl": [ "luci-app-adguardhome" ]
+                        "acl": [ "luci-app-adguardhome-plus" ]
                 }
         },
         "admin/services/AdGuardHome/log": {
@@ -61,7 +61,7 @@
                         "path": "adguardhome/log"
                 },
                 "depends": {
-                        "acl": [ "luci-app-adguardhome" ]
+                        "acl": [ "luci-app-adguardhome-plus" ]
                 }
         }
 }

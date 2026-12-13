@@ -577,7 +577,7 @@ start_service() {
     config_get binpath $CONFIGURATION binpath "/opt/AdGuardHome/AdGuardHome"
 
     mkdir -p "${binpath%/*}"
-    printf '%s\n' "$binpath" "$configpath" > /lib/upgrade/keep.d/luci-app-adguardhome
+    printf '%s\n' "$binpath" "$configpath" > /lib/upgrade/keep.d/luci-app-adguardhome-plus
 
     if [ ! -f "$binpath" ]; then
         _do_redirect 0

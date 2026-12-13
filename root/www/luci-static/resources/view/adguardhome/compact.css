@@ -1,5 +1,5 @@
 /*
- * luci-app-adguardhome
+ * luci-app-adguardhome-plus
  *
  * Colours are read from the active LuCI theme (Bootstrap light/dark, Argon
  * 2/3) with explicit fallbacks. theme.js normalises the theme name and sets

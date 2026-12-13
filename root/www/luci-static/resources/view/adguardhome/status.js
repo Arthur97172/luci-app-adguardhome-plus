@@ -6,7 +6,7 @@
 'require view/adguardhome/theme as theme';
 
 var pluginVersion = 'dev';
-var releaseRepo = 'Arthur97172/luci-app-adguardhome';
+var releaseRepo = 'Arthur97172/luci-app-adguardhome-plus';
 var repositoryURL = 'https://github.com/' + releaseRepo;
 
 var callCoreInfo = rpc.declare({
@@ -32,8 +32,10 @@ var callRedirectStatus = rpc.declare({
 });
 
 function versionParts(tag) {
-	var parts = typeof tag === 'string' && /^v(\d+)\.(\d+)\.(\d+)-(\d+)$/.exec(tag);
-	return parts ? parts.slice(1).map(Number) : null;
+	// Release tags are "1.0.0-r1"; the path also accepts a "v" prefix and a
+	// plain "-1" so an installed pluginVersion (v1.0.0-1) compares correctly.
+	var parts = typeof tag === 'string' && /^v?(\d+)\.(\d+)\.(\d+)(?:-r?(\d+))?$/.exec(tag);
+	return parts ? [ parts[1], parts[2], parts[3], parts[4] || 0 ].map(Number) : null;
 }
 
 function isNewer(tag, installed) {

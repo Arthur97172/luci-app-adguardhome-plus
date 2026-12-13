@@ -1,4 +1,4 @@
-# AdGuard Home Controller (luci-app-adguardhome)
+# AdGuard Home Controller (luci-app-adguardhome-plus)
 
 [简体中文](README.md) | English
 
@@ -14,26 +14,38 @@ The page lives under **Services → AdGuard Home** (`admin/services/AdGuardHome`
 
 ### From Releases
 
-1. Open the [Releases](https://github.com/Arthur97172/luci-app-adguardhome/releases) page and download the package for your release.
+1. Open the [Releases](https://github.com/Arthur97172/luci-app-adguardhome-plus/releases) page and download the package for your release.
 2. Upload it to the router (for example to `/tmp`) and install:
 
    **OpenWrt 24.10 and earlier (opkg)**
 
    ```sh
-   opkg install /tmp/luci-app-adguardhome_*.ipk
+   opkg install /tmp/luci-app-adguardhome-plus_*.ipk
 
    # Optional Simplified Chinese language pack:
-   opkg install /tmp/luci-i18n-adguardhome-zh-cn_*.ipk
+   opkg install /tmp/luci-i18n-adguardhome-plus-zh-cn_*.ipk
    ```
 
    **OpenWrt 25.12+ (apk)**
 
    ```sh
-   apk add --allow-untrusted /tmp/luci-app-adguardhome-*.apk
+   apk add --allow-untrusted /tmp/luci-app-adguardhome-plus-*.apk
 
    # Optional Simplified Chinese language pack:
-   apk add --allow-untrusted /tmp/luci-i18n-adguardhome-zh-cn-*.apk
+   apk add --allow-untrusted /tmp/luci-i18n-adguardhome-plus-zh-cn-*.apk
    ```
+
+> **Upgrading from the old package**: both this plugin's previous package and the official OpenWrt plugin are named `luci-app-adguardhome`, which conflicts with this one. Removing the old package deletes `/etc/config/AdGuardHome`, so back it up first and restore it after installing this package:
+>
+> ```sh
+> cp /etc/config/AdGuardHome /tmp/AdGuardHome.backup
+> opkg remove luci-app-adguardhome luci-i18n-adguardhome-zh-cn   # or apk del ...
+> # after installing luci-app-adguardhome-plus:
+> cp /tmp/AdGuardHome.backup /etc/config/AdGuardHome
+> /etc/init.d/AdGuardHome enable
+> ```
+>
+> The AdGuard Home core, YAML configuration and backups are unaffected.
 
 3. Reload LuCI; the entry appears under **Services → AdGuard Home**.
 
@@ -45,9 +57,9 @@ The page lives under **Services → AdGuard Home** (`admin/services/AdGuardHome`
 cd openwrt
 ./scripts/feeds update -a
 ./scripts/feeds install -a
-git clone https://github.com/Arthur97172/luci-app-adguardhome.git package/luci-app-adguardhome
-make menuconfig     # LuCI → Applications → luci-app-adguardhome
-make package/luci-app-adguardhome/compile V=s
+git clone https://github.com/Arthur97172/luci-app-adguardhome-plus.git package/luci-app-adguardhome-plus
+make menuconfig     # LuCI → Applications → luci-app-adguardhome-plus
+make package/luci-app-adguardhome-plus/compile V=s
 ```
 
 The package is written to `bin/packages/<arch>/base/`.
@@ -55,8 +67,8 @@ The package is written to `bin/packages/<arch>/base/`.
 ### Uninstall
 
 ```sh
-opkg remove luci-app-adguardhome    # OpenWrt 24.10 and earlier
-apk del luci-app-adguardhome        # OpenWrt 25.12+
+opkg remove luci-app-adguardhome-plus    # OpenWrt 24.10 and earlier
+apk del luci-app-adguardhome-plus        # OpenWrt 25.12+
 ```
 
 Uninstalling stops the service and deletes `/etc/config/AdGuardHome`, then signs out every LuCI session (the browser returns to the login page). Upgrades and reinstalls keep the configuration. The installed AdGuard Home core, YAML configuration and backups are not removed; delete them manually if needed.
@@ -173,7 +185,7 @@ Uninstalling stops the service and deletes `/etc/config/AdGuardHome`, then signs
 ## Files
 
 ```
-luci-app-adguardhome/
+luci-app-adguardhome-plus/
 ├── Makefile
 ├── root/
 │   ├── www/luci-static/resources/view/adguardhome/
@@ -187,8 +199,8 @@ luci-app-adguardhome/
 │   │   └── compact.css           # theme-variable driven styles
 │   ├── usr/share/rpcd/ucode/luci.adguardhome     # rpcd / ucode backend
 │   ├── usr/share/AdGuardHome/                    # update, backup and nftables scripts
-│   ├── usr/share/luci/menu.d/luci-app-adguardhome.json
-│   ├── usr/share/rpcd/acl.d/luci-app-adguardhome.json
+│   ├── usr/share/luci/menu.d/luci-app-adguardhome-plus.json
+│   ├── usr/share/rpcd/acl.d/luci-app-adguardhome-plus.json
 │   └── etc/init.d/AdGuardHome                    # procd service script
 ├── po/
 │   ├── templates/adguardhome.pot     # translation template
@@ -207,7 +219,7 @@ luci-app-adguardhome/
 
 ## Building
 
-GitHub Actions builds the plugin on every push to `main` with the OpenWrt 24.10.8 SDK (`.ipk`) and the 25.12.6 SDK (`.apk`), also produces `luci-i18n-adguardhome-zh-cn`, and creates a release tagged with the package version. See `.github/workflows/build.yml`.
+GitHub Actions builds the plugin on every push to `main` with the OpenWrt 24.10.8 SDK (`.ipk`) and the 25.12.6 SDK (`.apk`), also produces `luci-i18n-adguardhome-plus-zh-cn`, and creates a release tagged with the package version. See `.github/workflows/build.yml`.
 
 ## License
 

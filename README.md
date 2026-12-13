@@ -1,4 +1,4 @@
-# AdGuard Home 控制台（luci-app-adguardhome）
+# AdGuard Home 控制台（luci-app-adguardhome-plus）
 
 简体中文 | [English](README.en.md)
 
@@ -14,26 +14,38 @@
 
 ### 从 Releases 安装
 
-1. 打开 [Releases](https://github.com/Arthur97172/luci-app-adguardhome/releases) 页面，下载对应安装包。
+1. 打开 [Releases](https://github.com/Arthur97172/luci-app-adguardhome-plus/releases) 页面，下载对应安装包。
 2. 把安装包上传到设备（例如 `/tmp`），然后安装：
 
    **OpenWrt 24.10 及更早（opkg）**
 
    ```sh
-   opkg install /tmp/luci-app-adguardhome_*.ipk
+   opkg install /tmp/luci-app-adguardhome-plus_*.ipk
 
    # 可选，安装简体中文语言包：
-   opkg install /tmp/luci-i18n-adguardhome-zh-cn_*.ipk
+   opkg install /tmp/luci-i18n-adguardhome-plus-zh-cn_*.ipk
    ```
 
    **OpenWrt 25.12+（apk）**
 
    ```sh
-   apk add --allow-untrusted /tmp/luci-app-adguardhome-*.apk
+   apk add --allow-untrusted /tmp/luci-app-adguardhome-plus-*.apk
 
    # 可选，安装简体中文语言包：
-   apk add --allow-untrusted /tmp/luci-i18n-adguardhome-zh-cn-*.apk
+   apk add --allow-untrusted /tmp/luci-i18n-adguardhome-plus-zh-cn-*.apk
    ```
+
+> **从旧包升级**：本插件的旧包名以及 OpenWrt 官方插件都叫 `luci-app-adguardhome`，与本插件冲突。卸载旧包会删除 `/etc/config/AdGuardHome`，请先备份，安装本插件后再恢复：
+>
+> ```sh
+> cp /etc/config/AdGuardHome /tmp/AdGuardHome.backup
+> opkg remove luci-app-adguardhome luci-i18n-adguardhome-zh-cn   # 或 apk del ...
+> # 安装 luci-app-adguardhome-plus 后：
+> cp /tmp/AdGuardHome.backup /etc/config/AdGuardHome
+> /etc/init.d/AdGuardHome enable
+> ```
+>
+> AdGuard Home 核心、YAML 配置和备份文件不受影响。
 
 3. 刷新 LuCI，入口出现在「服务 → AdGuard Home」。
 
@@ -45,9 +57,9 @@
 cd openwrt
 ./scripts/feeds update -a
 ./scripts/feeds install -a
-git clone https://github.com/Arthur97172/luci-app-adguardhome.git package/luci-app-adguardhome
-make menuconfig     # LuCI → Applications → luci-app-adguardhome
-make package/luci-app-adguardhome/compile V=s
+git clone https://github.com/Arthur97172/luci-app-adguardhome-plus.git package/luci-app-adguardhome-plus
+make menuconfig     # LuCI → Applications → luci-app-adguardhome-plus
+make package/luci-app-adguardhome-plus/compile V=s
 ```
 
 编译产物位于 `bin/packages/<架构>/base/` 目录下。
@@ -55,8 +67,8 @@ make package/luci-app-adguardhome/compile V=s
 ### 卸载
 
 ```sh
-opkg remove luci-app-adguardhome    # OpenWrt 24.10 及更早
-apk del luci-app-adguardhome        # OpenWrt 25.12+
+opkg remove luci-app-adguardhome-plus    # OpenWrt 24.10 及更早
+apk del luci-app-adguardhome-plus        # OpenWrt 25.12+
 ```
 
 卸载时会停止服务并删除 `/etc/config/AdGuardHome`，同时注销所有 LuCI 会话（浏览器会回到登录页）。升级和重装不会删除该配置。已安装的 AdGuard Home 核心、YAML 配置和备份文件不会被删除，如需清理请手动删除。
@@ -174,7 +186,7 @@ apk del luci-app-adguardhome        # OpenWrt 25.12+
 ## 文件结构
 
 ```
-luci-app-adguardhome/
+luci-app-adguardhome-plus/
 ├── Makefile
 ├── root/
 │   ├── www/luci-static/resources/view/adguardhome/
@@ -188,8 +200,8 @@ luci-app-adguardhome/
 │   │   └── compact.css           # 主题变量驱动的样式
 │   ├── usr/share/rpcd/ucode/luci.adguardhome     # rpcd / ucode 后端
 │   ├── usr/share/AdGuardHome/                    # 更新、备份、nftables 脚本
-│   ├── usr/share/luci/menu.d/luci-app-adguardhome.json
-│   ├── usr/share/rpcd/acl.d/luci-app-adguardhome.json
+│   ├── usr/share/luci/menu.d/luci-app-adguardhome-plus.json
+│   ├── usr/share/rpcd/acl.d/luci-app-adguardhome-plus.json
 │   └── etc/init.d/AdGuardHome                    # procd 服务脚本
 ├── po/
 │   ├── templates/adguardhome.pot     # 翻译模板
@@ -208,7 +220,7 @@ luci-app-adguardhome/
 
 ## 编译
 
-GitHub Actions 会在每次推送到 `main` 时分别使用 OpenWrt 24.10.8 SDK（生成 `.ipk`）和 25.12.6 SDK（生成 `.apk`），并同时生成 `luci-i18n-adguardhome-zh-cn`，最后创建同名 Release。工作流见 `.github/workflows/build.yml`。
+GitHub Actions 会在每次推送到 `main` 时分别使用 OpenWrt 24.10.8 SDK（生成 `.ipk`）和 25.12.6 SDK（生成 `.apk`），并同时生成 `luci-i18n-adguardhome-plus-zh-cn`，最后创建同名 Release。工作流见 `.github/workflows/build.yml`。
 
 ## 许可证
 

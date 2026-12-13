@@ -7,8 +7,8 @@
 
 include $(TOPDIR)/rules.mk
 
-PKG_NAME:=luci-app-adguardhome
-PKG_VERSION:=2.1.2
+PKG_NAME:=luci-app-adguardhome-plus
+PKG_VERSION:=1.0.0
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-3.0-only
@@ -19,33 +19,35 @@ PKG_BUILD_DEPENDS:=luci-base/host
 
 include $(INCLUDE_DIR)/package.mk
 
-define Package/luci-app-adguardhome
+define Package/luci-app-adguardhome-plus
 	SECTION:=luci
 	CATEGORY:=LuCI
 	SUBMENU:=3. Applications
 	TITLE:=LuCI support for AdGuard Home
 	PKGARCH:=all
 	DEPENDS:=+luci-base +rpcd-mod-ucode +ucode-mod-uloop +uclient-fetch +jsonfilter +flock +ca-bundle +!(PACKAGE_libustream-openssl||PACKAGE_libustream-wolfssl):libustream-mbedtls +tar
+	CONFLICTS:=luci-app-adguardhome
 endef
 
-define Package/luci-app-adguardhome/description
+define Package/luci-app-adguardhome-plus/description
 	Manage AdGuard Home from LuCI: service settings, core updates,
 	YAML configuration, runtime log and backup/restore.
 	The AdGuard Home core binary is not included.
 endef
 
-define Package/luci-i18n-adguardhome-zh-cn
+define Package/luci-i18n-adguardhome-plus-zh-cn
 	SECTION:=luci
 	CATEGORY:=LuCI
 	HIDDEN:=1
 	TITLE:=AdGuard Home - Simplified Chinese translation
 	PKGARCH:=all
-	DEPENDS:=luci-app-adguardhome
+	DEPENDS:=luci-app-adguardhome-plus
+	CONFLICTS:=luci-i18n-adguardhome-zh-cn
 	DEFAULT:=LUCI_LANG_zh_Hans
 endef
 
-define Package/luci-i18n-adguardhome-zh-cn/description
-	Simplified Chinese (zh_Hans) translation for luci-app-adguardhome.
+define Package/luci-i18n-adguardhome-plus-zh-cn/description
+	Simplified Chinese (zh_Hans) translation for luci-app-adguardhome-plus.
 endef
 
 define Build/Prepare
@@ -54,24 +56,24 @@ endef
 define Build/Compile
 endef
 
-define Package/luci-app-adguardhome/conffiles
+define Package/luci-app-adguardhome-plus/conffiles
 /etc/config/AdGuardHome
 endef
 
-define Package/luci-app-adguardhome/install
+define Package/luci-app-adguardhome-plus/install
 	cp -pR $(CURDIR)/root/* $(1)/
 	sh $(CURDIR)/scripts/stamp-release.sh \
 		$(1)/www/luci-static/resources/view/adguardhome/status.js \
 		"v$(PKG_VERSION)-$(PKG_RELEASE)"
 endef
 
-define Package/luci-i18n-adguardhome-zh-cn/install
+define Package/luci-i18n-adguardhome-plus-zh-cn/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/i18n
 	po2lmo $(CURDIR)/po/zh_Hans/adguardhome.po \
 		$(1)/usr/lib/lua/luci/i18n/adguardhome.zh-cn.lmo
 endef
 
-define Package/luci-app-adguardhome/postinst
+define Package/luci-app-adguardhome-plus/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
 
@@ -118,7 +120,7 @@ rm -f /tmp/luci-modulecache/*
 exit 0
 endef
 
-define Package/luci-app-adguardhome/prerm
+define Package/luci-app-adguardhome-plus/prerm
 #!/bin/sh
 if [ -z "$${IPKG_INSTROOT}" ]; then
 	/etc/init.d/AdGuardHome disable
@@ -133,7 +135,7 @@ fi
 exit 0
 endef
 
-define Package/luci-app-adguardhome/postrm
+define Package/luci-app-adguardhome-plus/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
 
@@ -178,6 +180,6 @@ fi
 exit 0
 endef
 
-$(eval $(call BuildPackage,luci-app-adguardhome))
+$(eval $(call BuildPackage,luci-app-adguardhome-plus))
 
-$(eval $(call BuildPackage,luci-i18n-adguardhome-zh-cn))
+$(eval $(call BuildPackage,luci-i18n-adguardhome-plus-zh-cn))

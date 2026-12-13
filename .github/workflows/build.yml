@@ -43,8 +43,8 @@ jobs:
 
       - name: Copy package to SDK
         run: |
-          mkdir -p sdk/package/luci-app-adguardhome
-          cp -r package-dir/* sdk/package/luci-app-adguardhome/
+          mkdir -p sdk/package/luci-app-adguardhome-plus
+          cp -r package-dir/* sdk/package/luci-app-adguardhome-plus/
 
       - name: Install feeds
         run: |
@@ -62,8 +62,8 @@ jobs:
           cd sdk
           # 只需目录级目标：luci.mk 的 LuciTranslation 在同一个 Makefile 里求值，
           # i18n 子包与该目录同属一个 builddir，会一并编译。
-          # 注意不存在 package/luci-i18n-adguardhome-zh-cn/compile 这个目标。
-          make -j"$(nproc)" package/luci-app-adguardhome/compile V=s
+          # 注意不存在 package/luci-i18n-adguardhome-plus-zh-cn/compile 这个目标。
+          make -j"$(nproc)" package/luci-app-adguardhome-plus/compile V=s
 
       - name: Collect artifact
         run: |
@@ -72,11 +72,11 @@ jobs:
           # 不能用 test -s artifacts/*：多个产物时 glob 展开成多参数，test 会报 binary operator expected
           [ -n "$(ls -A artifacts 2>/dev/null)" ] || { echo "No artifact found!"; exit 1; }
           # 翻译包缺失说明 i18n 子包没被编译出来，直接失败以便尽早发现
-          ls artifacts/ | grep -q "luci-i18n-adguardhome" || { echo "i18n package missing!"; exit 1; }
+          ls artifacts/ | grep -q "luci-i18n-adguardhome-plus" || { echo "i18n package missing!"; exit 1; }
           # 校验产物版本必须来自本仓库的 Makefile，防止编错包。
           VER=$(sed -n 's/^PKG_VERSION:=//p' package-dir/Makefile | tr -d '[:space:]')
           REL=$(sed -n 's/^PKG_RELEASE:=//p' package-dir/Makefile | tr -d '[:space:]')
-          ls artifacts/ | grep -q "luci-app-adguardhome[_-]${VER}-r${REL}" \
+          ls artifacts/ | grep -q "luci-app-adguardhome-plus[_-]${VER}-r${REL}" \
             || { echo "Unexpected package version (expected ${VER}-r${REL})!"; ls artifacts/; exit 1; }
           ls -lh artifacts/
 
@@ -144,7 +144,7 @@ jobs:
               missing="${missing:+$missing、}.apk"
             fi
             printf -- '- 架构 `all`：ucode 后端 + JavaScript 前端，同一份产物同时支持 ARM / x86 / MIPS 等所有平台\n'
-            printf -- '- `luci-i18n-adguardhome-zh-cn`：中文翻译包，单独安装；不装则界面显示英文\n'
+            printf -- '- `luci-i18n-adguardhome-plus-zh-cn`：中文翻译包，单独安装；不装则界面显示英文\n'
             if [ -n "$missing" ]; then
               printf '\n注意：本次构建缺少：%s（详见 Actions 构建日志）\n' "$missing"
             fi

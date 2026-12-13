@@ -1,11 +1,11 @@
 # AdGuard Home LuCI application - Simplified Chinese translation
 # Copyright (C) 2026 Arthur97172 <Arthur97172@users.noreply.github.com>
-# This file is distributed under the same license as the luci-app-adguardhome package.
+# This file is distributed under the same license as the luci-app-adguardhome-plus package.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-adguardhome 1.0.0\n"
-"Report-Msgid-Bugs-To: https://github.com/Arthur97172/luci-app-adguardhome/issues\n"
+"Project-Id-Version: luci-app-adguardhome-plus 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Arthur97172/luci-app-adguardhome-plus/issues\n"
 "POT-Creation-Date: 2026-12-08 00:00+0000\n"
 "PO-Revision-Date: 2026-12-08 00:00+0000\n"
 "Last-Translator: Arthur97172 <Arthur97172@users.noreply.github.com>\n"
