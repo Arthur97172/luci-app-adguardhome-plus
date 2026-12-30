@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-adguardhome-plus 1.0.5\n"
+"Project-Id-Version: luci-app-adguardhome-plus 1.0.6\n"
 "Report-Msgid-Bugs-To: https://github.com/Arthur97172/luci-app-adguardhome-plus/issues\n"
 "POT-Creation-Date: 2026-12-08 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -641,6 +641,9 @@ msgid "Config changed on disk; reload before saving."
 msgstr ""
 
 msgid "Unable to read runtime log"
+msgstr ""
+
+msgid "AdGuardHome configuration is missing; restore /etc/config/AdGuardHome."
 msgstr ""
 
 msgid "Switching"
