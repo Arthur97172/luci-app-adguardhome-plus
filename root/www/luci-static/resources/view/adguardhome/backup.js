@@ -42,12 +42,16 @@ function compareUpdateVersion(a, b) {
 	return 0;
 }
 
+function normalizeInstalledVersion(version) {
+	var match = String(version || '').trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)(?:-r?(\d+))?$/);
+	if (!match)
+		return null;
+	return match[1] + '.' + match[2] + '.' + match[3] + '-r' + (match[4] || '1');
+}
+
 function installedReleaseVersion() {
 	var raw = String(status.pluginVersion || '').trim();
-	var match = raw.replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)(?:-r?(\d+))?$/);
-	if (!match)
-		return raw;
-	return match[1] + '.' + match[2] + '.' + match[3] + '-r' + (match[4] || '1');
+	return normalizeInstalledVersion(raw) || raw;
 }
 
 function parseUpdateResponse(stdout, code) {
@@ -71,6 +75,7 @@ function parseUpdateResponse(stdout, code) {
 			data: {
 				pm: info.PM || null,
 				latest: info.LATEST || null,
+				version: info.VERSION || null,
 				i18nInstalled: info.I18N === '1'
 			}
 		};
@@ -210,7 +215,10 @@ return view.extend({
 		var backupPath = E('p', { 'class': 'agh-backup-path', 'hidden': 'hidden' });
 
 		var installedVersion = installedReleaseVersion();
-		var luciUpdate = { checked: false, latest: null, busy: false, status: '' };
+		var luciUpdate = {
+			checked: false, latest: null, busy: false, status: '',
+			versionLoaded: false, versionLoading: false
+		};
 		var updateErrorLabels = {
 			network: _('Unable to reach GitHub'),
 			invalid_release: _('Invalid release information'),
@@ -238,6 +246,30 @@ return view.extend({
 		}
 		var installedEl = E('span', { 'class': 'agh-luci-update-value agh-update-installed' }, installedVersion);
 		var latestEl = E('span', { 'class': 'agh-luci-update-value agh-update-latest' });
+
+		function applyBackendInstalledVersion(version) {
+			var normalized = normalizeInstalledVersion(version);
+			if (!normalized)
+				return false;
+			installedVersion = normalized;
+			installedEl.textContent = normalized;
+			return true;
+		}
+		// Ask the backend for the actual installed WebUI version. Once per page load,
+		// falling back to the compile-time constant when the backend call fails.
+		function loadInstalledVersion(force) {
+			if (luciUpdate.versionLoading || (!force && luciUpdate.versionLoaded))
+				return;
+			luciUpdate.versionLoaded = true;
+			luciUpdate.versionLoading = true;
+			runLuciUpdate('version', []).then(function(res) {
+				luciUpdate.versionLoading = false;
+				if (res && res.ok && res.data && res.data.version)
+					applyBackendInstalledVersion(res.data.version);
+			}).catch(function() {
+				luciUpdate.versionLoading = false;
+			});
+		}
 		var updateStatusEl = E('span', { 'class': 'agh-luci-update-status', 'role': 'status' });
 		var projectLinkEl = E('a', {
 			'class': 'agh-luci-update-link', 'href': status.repositoryURL,
@@ -292,6 +324,8 @@ return view.extend({
 					syncUpdateButtons();
 					return;
 				}
+				if (!(res.data && applyBackendInstalledVersion(res.data.version)))
+					loadInstalledVersion(true);
 				setUpdateStatus(_('Update installed — reloading…'));
 				window.setTimeout(function() {
 					try { window.location.reload(); } catch (e) {}
@@ -324,6 +358,8 @@ return view.extend({
 				luciUpdate.checked = true;
 				luciUpdate.latest = (res.data && res.data.latest) || null;
 				latestEl.textContent = luciUpdate.latest || '';
+				if (res.data && res.data.version)
+					applyBackendInstalledVersion(res.data.version);
 				if (luciUpdate.latest && compareUpdateVersion(luciUpdate.latest, installedVersion) > 0)
 					setUpdateStatus(_('Update available'));
 				else
@@ -344,6 +380,7 @@ return view.extend({
 			startLuciUpdate(false);
 		};
 		syncUpdateButtons();
+		loadInstalledVersion();
 
 		function updateControls() {
 			var writable = !readonly && history != null;
