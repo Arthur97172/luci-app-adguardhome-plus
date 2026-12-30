@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-adguardhome-plus 1.0.4\n"
+"Project-Id-Version: luci-app-adguardhome-plus 1.0.5\n"
 "Report-Msgid-Bugs-To: https://github.com/Arthur97172/luci-app-adguardhome-plus/issues\n"
 "POT-Creation-Date: 2026-12-08 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -791,6 +791,12 @@ msgid "Checksum verification failed"
 msgstr ""
 
 msgid "Package installation failed"
+msgstr ""
+
+msgid "Update process ended unexpectedly"
+msgstr ""
+
+msgid "Update timed out"
 msgstr ""
 
 msgid "Update command failed"

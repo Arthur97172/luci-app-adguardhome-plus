@@ -7,6 +7,7 @@
 'require view/adguardhome/status as status';
 
 var UPDATE_SCRIPT = '/usr/libexec/adguardhome-update';
+var UPDATE_STATUS_SCRIPT = '/usr/libexec/adguardhome-update-status';
 
 var callHistory = rpc.declare({
 	object: 'luci.adguardhome',
@@ -69,6 +70,9 @@ function parseUpdateResponse(stdout, code) {
 		if (eq > 0)
 			info[line.substring(0, eq)] = line.substring(eq + 1);
 	});
+	if (code === 0 && okFlag && info.STATE === 'started') {
+		return { ok: true, started: true };
+	}
 	if (code === 0 && okFlag) {
 		return {
 			ok: true,
@@ -80,6 +84,9 @@ function parseUpdateResponse(stdout, code) {
 			}
 		};
 	}
+	if (code === 0 && info.STATE === 'running') {
+		return { ok: false, pending: true, error: 'pending', detail: '', latest: null };
+	}
 	return {
 		ok: false,
 		error: info.ERROR || 'exec_failed',
@@ -88,11 +95,55 @@ function parseUpdateResponse(stdout, code) {
 	};
 }
 
-function runLuciUpdate(action, extraArgs) {
-	return fs.exec('/bin/sh', [ UPDATE_SCRIPT, action ].concat(extraArgs || [])).then(function(res) {
+function runLuciUpdateCommand(script, extraArgs) {
+	return fs.exec('/bin/sh', [ script ].concat(extraArgs || [])).then(function(res) {
 		return parseUpdateResponse(res.stdout, res.code);
 	}).catch(function() {
 		return { ok: false, error: 'exec_failed', detail: '', latest: null };
+	});
+}
+
+function runLuciUpdate(action, extraArgs) {
+	return runLuciUpdateCommand(UPDATE_SCRIPT, [ action ].concat(extraArgs || []));
+}
+
+function waitForLuciUpdateResult() {
+	return new Promise(function(resolve) {
+		var attempts = 0;
+		function finish(result) {
+			resolve(result || { ok: false, error: 'exec_failed', detail: '', latest: null });
+		}
+		function poll() {
+			attempts++;
+			if (attempts > 900) {
+				finish({ ok: false, error: 'timeout', detail: '', latest: null });
+				return;
+			}
+			runLuciUpdateCommand(UPDATE_STATUS_SCRIPT, []).then(function(res) {
+				if (res && res.pending) {
+					window.setTimeout(poll, 1000);
+					return;
+				}
+				// exec_failed here is a transient RPC failure while polling, not a
+				// final worker result; keep polling until the worker reports back.
+				if (res && !res.ok && res.error === 'exec_failed') {
+					window.setTimeout(poll, 1000);
+					return;
+				}
+				finish(res);
+			}).catch(function() {
+				window.setTimeout(poll, 1000);
+			});
+		}
+		window.setTimeout(poll, 500);
+	});
+}
+
+function runLuciUpdateBackground(action, extraArgs) {
+	return runLuciUpdate(action, extraArgs).then(function(res) {
+		if (res && res.started)
+			return waitForLuciUpdateResult();
+		return res;
 	});
 }
 
@@ -232,6 +283,8 @@ return view.extend({
 			download_failed: _('Download failed'),
 			checksum_failed: _('Checksum verification failed'),
 			install_failed: _('Package installation failed'),
+			worker_lost: _('Update process ended unexpectedly'),
+			timeout: _('Update timed out'),
 			exec_failed: _('Update command failed')
 		};
 		function luciUpdateErrorText(err, detail) {
@@ -300,8 +353,8 @@ return view.extend({
 			setUpdateStatus(_('Updating…'));
 			syncUpdateButtons();
 			var task = hasNewer
-				? runLuciUpdate('install', [ installedVersion ])
-				: runLuciUpdate('reinstall', [ installedVersion, allowDowngrade ? '1' : '0' ]);
+				? runLuciUpdateBackground('install-bg', [ installedVersion ])
+				: runLuciUpdateBackground('reinstall-bg', [ installedVersion, allowDowngrade ? '1' : '0' ]);
 			task.then(function(res) {
 				if (!hasNewer && res && !res.ok && res.error === 'downgrade_required') {
 					luciUpdate.busy = false;
